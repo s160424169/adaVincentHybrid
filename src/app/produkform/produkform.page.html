@@ -38,6 +38,18 @@
   </div>
 
   <div class="field-wrapper">
+    <ion-item lines="none" class="form-item">
+      <ion-label class="form-label">Foto Produk dengan Camera (Opsional)</ion-label>
+      <ion-button slot="end" (click)="captureImage()">Capture Image</ion-button>
+    </ion-item>
+  </div>
+
+  <div class="preview-wrapper">
+    <ion-label class="preview-label">Preview Gambar Camera</ion-label>
+    <img [src]="base64 ? base64 : 'assets/icon/noimages.jpg'" class="preview-img" alt="Preview Produk" />
+  </div>
+
+  <div class="field-wrapper">
     <ion-item class="form-item" [class.input-error]="isSalah('hargaBeli')">
       <ion-label position="floating" class="form-label">
         Harga Beli (Rp) <span class="required-mark">*</span>
@@ -95,7 +107,8 @@
 
     <ion-item *ngIf="kategoriPilihan === 'Lainnya'" class="form-item ion-margin-top"
       [class.input-error]="isSalah('kategori')">
-      <ion-label position="floating" class="form-label">Kategori Lainnya <span class="required-mark">*</span></ion-label>
+      <ion-label position="floating" class="form-label">Kategori Lainnya <span
+          class="required-mark">*</span></ion-label>
       <ion-input [(ngModel)]="kategoriLainnya" (ionInput)="onKategoriLainnyaInput()" (ionBlur)="sentuh('kategori')"
         type="text" placeholder="Masukkan nama kategori baru">
       </ion-input>
@@ -112,7 +125,8 @@
     <p class="error-text">{{ pesanError }}</p>
   </div>
 
-  <ion-button expand="block" class="ion-margin-top submit-btn" color="primary" [disabled]="isSaving" (click)="simpanProduk()">
+  <ion-button expand="block" class="ion-margin-top submit-btn" color="primary" [disabled]="isSaving"
+    (click)="simpanProduk()">
     <ion-spinner *ngIf="isSaving" name="dots"></ion-spinner>
     <ion-text *ngIf="!edit && !isSaving">SIMPAN PRODUK</ion-text>
     <ion-text *ngIf="edit && !isSaving">EDIT PRODUK</ion-text>

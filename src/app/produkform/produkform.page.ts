@@ -2,6 +2,7 @@ import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Produk } from '../services/produk';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
+import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
 
 @Component({
   selector: 'app-produkform',
@@ -28,6 +29,12 @@ export class ProdukformPage implements OnInit {
   kategoriPilihan: string = '';
   kategoriLainnya: string = '';
   kategori: string[] = ["Makanan", "Minuman", "Snack"]
+
+  base64: any
+  isCamera: boolean = false;
+
+  new_url: string = ''
+  new_name: string = ""
 
   constructor(private produkservice: Produk, private route: ActivatedRoute, private router: Router, private cdr: ChangeDetectorRef) { }
 
@@ -133,6 +140,8 @@ export class ProdukformPage implements OnInit {
     this.kategoriPilihan = ''
     this.disentuh = {};
     this.submitted = false;
+    this.base64 = null;
+    this.isCamera = false;
   }
 
   simpanProduk() {
@@ -140,6 +149,28 @@ export class ProdukformPage implements OnInit {
 
     if (!this.formValid()) {
       return;
+    }
+    if (this.isCamera && this.base64) {
+      this.isSaving = true;
+      this.pesanError = '';
+
+      this.new_name = this.produk.nama.toString().trim()
+      this.new_url = "https://ubaya.fun/hybrid/160424154/images_produk/" + this.new_name + ".png"
+
+      this.produkservice.uploadImage(this.new_name, this.base64).subscribe(
+        (response: any) => {
+          if (response.result === 'success') {
+            this.produk.gambar = this.new_url;
+            alert("photo uploaded");
+            this.kirimProduk();
+          } else {
+            this.isSaving = false;
+            this.pesanError = response.message || 'Gagal mengunggah gambar.';
+            this.cdr.markForCheck();
+          }
+        }
+      )
+      return
     }
     this.kirimProduk();
   }
@@ -198,6 +229,33 @@ export class ProdukformPage implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  async captureImage() {
+    try {
+      const image = await Camera.getPhoto({
+        quality: 50,
+        resultType: CameraResultType.Base64,
+        source: CameraSource.Camera,
+      });
+      if (image.base64String) {
+        const base64Image = 'data:image/png;base64,' + image.base64String;
+        this.base64 = base64Image;
+        this.isCamera = true;
+        this.cdr.markForCheck()
+      }
+    } catch (error: any) {
+      const pesan = (error?.message || '').toLowerCase();
+      if (pesan.includes('denied') || pesan.includes('permission')) {
+        this.pesanError = 'Izin akses kamera ditolak. Aktifkan izin kamera di pengaturan perangkat atau gunakan URL gambar.';
+      } else {
+        this.pesanError = 'Pengambilan gambar dibatalkan atau gagal.';
+      }
+      this.isCamera = false;
+      this.cdr.markForCheck();
+    }
+
+
   }
 
   ngOnInit() {

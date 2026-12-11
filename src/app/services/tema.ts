@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Storage } from './storage';
 
 @Injectable({ providedIn: 'root' })
 export class Tema {
@@ -56,13 +57,20 @@ export class Tema {
   paletAktif = 'hijau-kuning';
   modeGelap = false;
 
-  constructor() {
-    this.terapkanPalet(this.daftarPalet[0]);
+  constructor(private storage: Storage) {
+    const namaPalet = this.storage.get('paletAktif', 'hijau-kuning');
+    const ditemukan = this.daftarPalet.find(item => item.nama === namaPalet) || this.daftarPalet[0];
+    this.paletAktif = ditemukan.nama
+    this.terapkanPalet(ditemukan);
+
+    this.modeGelap = this.storage.get('modeGelap', false)
+    document.documentElement.classList.toggle('ion-palette-dark', this.modeGelap);
   }
 
   pilihPalet(p: any) {
     this.paletAktif = p.nama;
     this.terapkanPalet(p);
+    this.storage.set('paletAktif', this.paletAktif)
   }
 
   private terapkanPalet(p: any) {
@@ -80,5 +88,6 @@ export class Tema {
   toggleGelap(aktif: boolean) {
     this.modeGelap = aktif;
     document.documentElement.classList.toggle('ion-palette-dark', this.modeGelap);
+    this.storage.set('modeGelap', this.modeGelap);
   }
 }

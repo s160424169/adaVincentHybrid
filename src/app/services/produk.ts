@@ -53,6 +53,15 @@ export class Produk {
     );
   }
 
+   uploadImage(p_nama: string, p_base64: string) {
+    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+    const body = new URLSearchParams();
+    body.set('nama', p_nama.toString());
+    body.set('base64', p_base64.toString());
+    const urlEncodedData = body.toString();
+    return this.http.post("https://ubaya.fun/hybrid/160424154/upload_img.php", urlEncodedData, { headers });
+  }
+
   hapusProduk(p_id: number): Observable<any> {
     const body = new URLSearchParams();
     body.set('produkId', p_id.toString());

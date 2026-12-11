@@ -21,7 +21,7 @@
   <ion-list *ngIf="keranjang.items.length > 0" style="background: transparent">
     <ion-item-sliding *ngFor="let item of keranjang.items" #slide>
       <ion-item lines="none" class="cart-item">
-        <ion-checkbox slot="start" [(ngModel)]="item.dipilih" style="margin-right: 8px"></ion-checkbox>
+        <ion-checkbox slot="start" [(ngModel)]="item.dipilih" (ionChange)="ubahPilihan()" style="margin-right: 8px"></ion-checkbox>
         <ion-thumbnail slot="start">
           <img [src]="item.gambar || 'assets/icon/noimages.jpg'" style="border-radius: 12px; object-fit: cover" />
         </ion-thumbnail>

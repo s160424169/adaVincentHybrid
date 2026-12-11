@@ -31,6 +31,9 @@ export class KeranjangPage implements OnInit {
   ngOnInit() {
   }
 
+  ubahPilihan(){
+    this.keranjang.simpanLocalStorage()
+  }
 
   tambah(item: ItemKeranjang) {
     this.keranjang.tambahQty(item);
