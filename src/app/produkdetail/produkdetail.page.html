@@ -15,8 +15,13 @@
     </ion-toolbar>
   </ion-header>
 
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Memuat detail...</p>
+  </div>
+
   <ion-card *ngIf="produk">
-    <img [alt]="produk.nama" [src]="produk.foto || 'assets/no_image.png'" />
+    <img [alt]="produk.nama" [src]="produk.gambar || 'assets/icon/noimages.jpg'" />
     <ion-card-header>
       <ion-card-title>{{ produk.nama }}</ion-card-title>
       <ion-card-subtitle>Kategori: {{ produk.kategori }}</ion-card-subtitle>
@@ -28,19 +33,19 @@
       </ion-item>
       <ion-item lines="none">
         <ion-label>Harga Beli</ion-label>
-        <ion-note slot="end">Rp {{ produk.harga_beli }}</ion-note>
+        <ion-note slot="end">Rp {{ produk.hargaBeli }}</ion-note>
       </ion-item>
       <ion-item lines="none">
         <ion-label>Harga Jual</ion-label>
-        <ion-note slot="end">Rp {{ produk.harga_jual }}</ion-note>
+        <ion-note slot="end">Rp {{ produk.hargaJual }}</ion-note>
       </ion-item>
       <ion-item lines="none">
         <ion-label><strong>Untung per item</strong></ion-label>
-        <ion-note slot="end" color="success"><strong>Rp {{ produk.harga_jual - produk.harga_beli }}</strong></ion-note>
+        <ion-note slot="end" color="success"><strong>Rp {{ produk.hargaJual - produk.hargaBeli }}</strong></ion-note>
       </ion-item>
     </ion-card-content>
   </ion-card>
-  <div *ngIf="!produk" class="empty-state">
-    <p>Produk tidak ditemukan</p>
+  <div *ngIf="!produk && !isLoading" class="empty-state">
+    <p>{{ pesanError || 'Produk tidak ditemukan' }}</p>
   </div>
 </ion-content>

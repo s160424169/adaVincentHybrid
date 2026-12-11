@@ -39,6 +39,17 @@
     <ion-icon name="checkmark-circle" color="success"></ion-icon>
     {{ notifikasi }}
   </div>
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Memuat produk...</p>
+  </div>
+
+  <div *ngIf="pesanError" class="ion-text-center ion-padding">
+    <ion-icon name="alert-circle-outline" color="danger" style="font-size: 40px"></ion-icon>
+    <p>{{ pesanError }}</p>
+    <ion-button size="small" (click)="muatProduk()">Coba Lagi</ion-button>
+  </div>
+
   <div class="add-product-wrapper">
     <ion-button type="submit" routerLink="/produkform" expand="block" color="primary" class="add-product-btn">
       <ion-icon slot="start" name="add-outline"></ion-icon>
@@ -52,23 +63,23 @@
       margin: kolom === 1 ? '0 auto 16px auto' : '0 0 16px 0',
       'max-width': kolom === 1 ? '480px' : 'none'
     }" class="produk-card">
-      <ion-item routerLink="/produkdetail/{{barang.id}}">
-        <img alt="{{barang.nama}}" [src]="barang.foto ? barang.foto : 'assets/icon/favicon.png'"
+      <ion-item routerLink="/produkdetail/{{barang.produkId}}">
+        <img [alt]="barang.nama" [src]="barang.gambar ? barang.gambar : 'assets/icon/noimages.jpg'"
           class="produk-img" />
       </ion-item>
 
       <ion-card-header>
         <ion-card-title class="produk-title">{{barang.nama}}</ion-card-title>
-        <ion-card-subtitle class="produk-subtitle">Rp {{barang.harga_jual}}</ion-card-subtitle>
+        <ion-card-subtitle class="produk-subtitle">Rp {{barang.hargaJual}}</ion-card-subtitle>
       </ion-card-header>
 
       <ion-card-content>
-        <p>Stok: <strong>{{barang.stok}}</strong></p>
+        <p>Stok: <strong>{{ sisaStok(barang) }}</strong></p>
         <p>Kategori: {{barang.kategori}}</p>
       </ion-card-content>
 
       <div *ngIf="jumlahDiKeranjang(barang) === 0" class="add-cart-wrapper">
-        <ion-button expand="block" color="primary" [disabled]="barang.stok === 0" (click)="tambahKeKeranjang(barang)"
+        <ion-button expand="block" color="primary" [disabled]="sisaStok(barang) <= 0" (click)="tambahKeKeranjang(barang)"
           class="add-cart-btn">
           <ion-icon slot="start" name="cart-outline"></ion-icon>
           Tambah ke Keranjang
@@ -80,7 +91,7 @@
           <ion-icon name="remove-circle-outline" slot="icon-only"></ion-icon>
         </ion-button>
         <ion-badge color="primary" class="cart-qty-badge">{{ jumlahDiKeranjang(barang) }} di keranjang</ion-badge>
-        <ion-button size="small" fill="clear" color="primary" [disabled]="barang.stok === 0"
+        <ion-button size="small" fill="clear" color="primary" [disabled]="sisaStok(barang) <= 0"
           (click)="tambahDariProduk(barang)">
           <ion-icon name="add-circle-outline" slot="icon-only"></ion-icon>
         </ion-button>

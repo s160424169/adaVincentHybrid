@@ -1,6 +1,6 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { Produk, ProdukItem } from '../services/produk';
+import { Produk } from '../services/produk';
 
 @Component({
   selector: 'app-produkdetail',
@@ -9,31 +9,29 @@ import { Produk, ProdukItem } from '../services/produk';
   standalone: false,
 })
 export class ProdukdetailPage implements OnInit {
-
-  // produk: ProdukItem | null = null; 
-
-  produk: any = null
+  produk: any = null;
+  isLoading: boolean = false;
+  pesanError: string = '';
 
   constructor(private route: ActivatedRoute, private produkservice: Produk, private cdr: ChangeDetectorRef) { }
 
   ngOnInit() {
-    // this.route.params.subscribe(params => {
-    //   const id = Number(params['id']);
-    //   this.produk = this.produkservice.items.find(item => item.produkId === id) ?? null;
-    // });
-
     this.route.params.subscribe(params => {
-      this.produkservice.produkDetail(params['id']).subscribe(
-        (data) => {
-          this.produk = data
-          this.cdr.detectChanges() 
+      this.isLoading = true;
+      this.pesanError = '';
+      this.produkservice.produkDetail(params['id']).subscribe({
+        next: (data) => {
+          this.produk = data;
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        },
+        error: () => {
+          this.produk = null;
+          this.isLoading = false;
+          this.pesanError = 'Gagal memuat detail produk.';
+          this.cdr.markForCheck();
         }
-      )
-    })
+      });
+    });
   }
-
-  // get untung(): number {
-  //   return this.produk ? this.produk.hargaJual - this.produk.hargaBeli : 0;
-  // }
-
 }

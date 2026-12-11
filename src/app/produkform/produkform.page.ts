@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Produk } from '../services/produk';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -12,6 +12,13 @@ export class ProdukformPage implements OnInit {
   edit: boolean = false;
   id: number = 0;
   submitted: boolean = false;
+  isSaving: boolean = false;
+  pesanError: string = '';
+  tampilAlertHapus: boolean = false;
+  alertHapusButtons = [
+    { text: 'Batal', role: 'cancel' },
+    { text: 'Hapus', role: 'confirm' }
+  ];
 
   disentuh: { [kolom: string]: boolean } = {};
 
@@ -21,7 +28,7 @@ export class ProdukformPage implements OnInit {
   kategoriLainnya: string = '';
   kategori: string[] = ["Makanan", "Minuman", "Snack"]
 
-  constructor(private produkservice: Produk, private route: ActivatedRoute, private router: Router) { }
+  constructor(private produkservice: Produk, private route: ActivatedRoute, private router: Router, private cdr: ChangeDetectorRef) { }
 
   produkKosong() {
     return {
@@ -92,25 +99,31 @@ export class ProdukformPage implements OnInit {
   }
 
   isiFormUntukEdit(id: number) {
-    const dataProduk = this.produkservice.items.find(item => item.produkId === id);
-    if (dataProduk) {
-      this.produk = {
-        nama: dataProduk.nama,
-        hargaBeli: dataProduk.hargaBeli,
-        hargaJual: dataProduk.hargaJual,
-        stok: dataProduk.stok,
-        kategori: dataProduk.kategori,
-        gambar: dataProduk.gambar
-      };
+    this.produkservice.produkDetail(id).subscribe({
+      next: (dataProduk) => {
+        this.produk = {
+          nama: dataProduk.nama,
+          hargaBeli: dataProduk.hargaBeli,
+          hargaJual: dataProduk.hargaJual,
+          stok: dataProduk.stok,
+          kategori: dataProduk.kategori,
+          gambar: dataProduk.gambar
+        };
 
-      if (this.kategori.includes(dataProduk.kategori)) {
-        this.kategoriPilihan = dataProduk.kategori;
-        this.kategoriLainnya = '';
-      } else {
-        this.kategoriPilihan = 'Lainnya';
-        this.kategoriLainnya = dataProduk.kategori;
+        if (this.kategori.includes(dataProduk.kategori)) {
+          this.kategoriPilihan = dataProduk.kategori;
+          this.kategoriLainnya = '';
+        } else {
+          this.kategoriPilihan = 'Lainnya';
+          this.kategoriLainnya = dataProduk.kategori;
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.pesanError = 'Gagal memuat data produk.';
+        this.cdr.markForCheck();
       }
-    }
+    });
   }
 
   resetForm() {
@@ -124,32 +137,62 @@ export class ProdukformPage implements OnInit {
   simpanProduk() {
     this.submitted = true;
 
-    if (this.formValid()) {
-      const val = this.produk;
-
-      if (this.edit && this.id !== 0) {
-        this.produkservice.editProduk(
-          this.id,
-          val.nama,
-          Number(val.hargaBeli),
-          Number(val.hargaJual),
-          Number(val.stok),
-          val.kategori,
-          val.gambar
-        );
-      } else {
-        this.produkservice.tambahProduk(
-          val.nama,
-          Number(val.hargaBeli),
-          Number(val.hargaJual),
-          Number(val.stok),
-          val.kategori,
-          val.gambar
-        );
-      }
+    if (!this.formValid()) {
+      return;
     }
-    this.resetForm();
-    this.router.navigate(['/produk']);
+    this.kirimProduk();
+  }
+
+  kirimProduk() {
+    const val = this.produk;
+    this.isSaving = true;
+    this.pesanError = '';
+
+    const permintaan = (this.edit && this.id !== 0)
+      ? this.produkservice.editProduk(this.id, val.nama, Number(val.hargaBeli), Number(val.hargaJual), Number(val.stok), val.kategori, val.gambar)
+      : this.produkservice.tambahProduk(val.nama, Number(val.hargaBeli), Number(val.hargaJual), Number(val.stok), val.kategori, val.gambar);
+
+    permintaan.subscribe({
+      next: (res) => {
+        this.isSaving = false;
+        if (res.result === 'success') {
+          this.resetForm();
+          this.router.navigate(['/produk']);
+        } else {
+          this.pesanError = res.message || 'Gagal menyimpan produk.';
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isSaving = false;
+        this.pesanError = 'Tidak dapat terhubung ke server. Periksa koneksi internet.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
+
+  onHapusDismiss(event: any) {
+    this.tampilAlertHapus = false;
+    if (event.detail.role !== 'confirm') {
+      return;
+    }
+    this.isSaving = true;
+    this.produkservice.hapusProduk(this.id).subscribe({
+      next: (res) => {
+        this.isSaving = false;
+        if (res.result === 'success') {
+          this.router.navigate(['/produk']);
+        } else {
+          this.pesanError = res.message || 'Gagal menghapus produk.';
+        }
+        this.cdr.markForCheck();
+      },
+      error: () => {
+        this.isSaving = false;
+        this.pesanError = 'Tidak dapat terhubung ke server. Periksa koneksi internet.';
+        this.cdr.markForCheck();
+      }
+    });
   }
 
   ngOnInit() {

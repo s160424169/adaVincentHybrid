@@ -34,7 +34,7 @@
 
   <div class="preview-wrapper">
     <ion-label class="preview-label">Preview Gambar</ion-label>
-    <img [src]="produk.gambar ? produk.gambar : 'assets/no_image.png'" class="preview-img" alt="Preview Produk" />
+    <img [src]="produk.gambar ? produk.gambar : 'assets/icon/noimages.jpg'" class="preview-img" alt="Preview Produk" />
   </div>
 
   <div class="field-wrapper">
@@ -108,9 +108,23 @@
     </div>
   </div>
 
-  <ion-button expand="block" class="ion-margin-top submit-btn" color="primary" (click)="simpanProduk()">
-    <ion-text *ngIf="!edit">SIMPAN PRODUK</ion-text>
-    <ion-text *ngIf="edit">EDIT PRODUK</ion-text>
+  <div *ngIf="pesanError" class="error-wrapper">
+    <p class="error-text">{{ pesanError }}</p>
+  </div>
+
+  <ion-button expand="block" class="ion-margin-top submit-btn" color="primary" [disabled]="isSaving" (click)="simpanProduk()">
+    <ion-spinner *ngIf="isSaving" name="dots"></ion-spinner>
+    <ion-text *ngIf="!edit && !isSaving">SIMPAN PRODUK</ion-text>
+    <ion-text *ngIf="edit && !isSaving">EDIT PRODUK</ion-text>
   </ion-button>
+
+  <ion-button *ngIf="edit" expand="block" fill="outline" color="danger" class="ion-margin-top" [disabled]="isSaving"
+    (click)="tampilAlertHapus = true">
+    <ion-icon slot="start" name="trash-outline"></ion-icon>
+    HAPUS PRODUK
+  </ion-button>
+
+  <ion-alert [isOpen]="tampilAlertHapus" header="Hapus Produk" message="Produk ini akan dihapus permanen. Lanjutkan?"
+    [buttons]="alertHapusButtons" (didDismiss)="onHapusDismiss($event)"></ion-alert>
 
 </ion-content>
