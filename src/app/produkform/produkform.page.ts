@@ -1,6 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Produk } from '../services/produk';
 import { ActivatedRoute, Router } from '@angular/router';
+import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'app-produkform',
@@ -163,9 +164,11 @@ export class ProdukformPage implements OnInit {
         }
         this.cdr.markForCheck();
       },
-      error: () => {
+      error: (error: HttpErrorResponse) => {
         this.isSaving = false;
-        this.pesanError = 'Tidak dapat terhubung ke server. Periksa koneksi internet.';
+        this.pesanError = error.status === 404
+          ? 'Endpoint penyimpanan produk tidak ditemukan di server (404).'
+          : 'Tidak dapat terhubung ke server. Periksa koneksi internet.';
         this.cdr.markForCheck();
       }
     });
@@ -187,9 +190,11 @@ export class ProdukformPage implements OnInit {
         }
         this.cdr.markForCheck();
       },
-      error: () => {
+      error: (error: HttpErrorResponse) => {
         this.isSaving = false;
-        this.pesanError = 'Tidak dapat terhubung ke server. Periksa koneksi internet.';
+        this.pesanError = error.status === 404
+          ? 'Endpoint penghapusan produk tidak ditemukan di server (404).'
+          : 'Tidak dapat terhubung ke server. Periksa koneksi internet.';
         this.cdr.markForCheck();
       }
     });

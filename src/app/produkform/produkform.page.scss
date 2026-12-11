@@ -68,3 +68,7 @@
   box-shadow: 0 4px 12px rgba(30, 126, 52, 0.3);
   border-bottom: 4px solid var(--ion-color-secondary);
 }
+
+:host ion-content {
+  --padding-bottom: 96px;
+}

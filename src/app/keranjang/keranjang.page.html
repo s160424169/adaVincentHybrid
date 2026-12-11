@@ -58,6 +58,16 @@
       </ion-item-options>
     </ion-item-sliding>
   </ion-list>
+
+  <div *ngIf="keranjang.items.length > 0" class="pelanggan-card">
+    <h3>Data Pelanggan (opsional)</h3>
+    <ion-item>
+      <ion-input [(ngModel)]="namaPelanggan" label="Nama pelanggan" labelPlacement="floating" placeholder="Pelanggan Umum"></ion-input>
+    </ion-item>
+    <ion-item>
+      <ion-input [(ngModel)]="telepon" type="tel" label="No. telepon" labelPlacement="floating"></ion-input>
+    </ion-item>
+  </div>
 </ion-content>
 
 <ion-footer *ngIf="keranjang.items.length > 0">
@@ -67,9 +77,11 @@
         Total Belanja ({{ keranjang.jumlahDipilih }} produk dipilih)
       </p>
       <h2 style="margin: 0">Rp {{ keranjang.totalHarga }}</h2>
+      <p *ngIf="pesanError" class="footer-error">{{ pesanError }}</p>
     </div>
-    <ion-button (click)="konfirmasi()" shape="round">
-      Konfirmasi Transaksi
+    <ion-button (click)="konfirmasi()" shape="round" [disabled]="isSaving || keranjang.jumlahDipilih === 0">
+      <ion-spinner *ngIf="isSaving" name="dots"></ion-spinner>
+      <span *ngIf="!isSaving">Konfirmasi Transaksi</span>
     </ion-button>
   </div>
 </ion-footer>

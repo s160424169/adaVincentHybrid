@@ -86,4 +86,22 @@
 ion-footer {
   margin-bottom: 56px;
 }
+
+.pelanggan-card {
+  margin: 12px;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--ion-card-background);
+}
+
+.pelanggan-card h3 {
+  margin: 0 0 8px 0;
+  font-size: 15px;
+}
+
+.footer-error {
+  margin: 4px 0 0 0;
+  font-size: 12px;
+  color: var(--ion-color-danger);
+}
  

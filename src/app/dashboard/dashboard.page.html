@@ -14,6 +14,17 @@
     </ion-toolbar>
   </ion-header>
 
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Memuat ringkasan...</p>
+  </div>
+
+  <div *ngIf="pesanError" class="ion-text-center ion-padding">
+    <ion-icon name="alert-circle-outline" color="danger" style="font-size: 40px"></ion-icon>
+    <p>{{ pesanError }}</p>
+    <ion-button size="small" (click)="muatDashboard()">Coba Lagi</ion-button>
+  </div>
+
   <div class="welcome-text">
     <h2>Selamat datang, Bu Marni</h2>
     <p>Berikut ringkasan toko hari ini</p>
@@ -22,19 +33,19 @@
   <div class="summary-grid">
     <div class="summary-card">
       <ion-icon name="cube-outline" color="primary"></ion-icon>
-      <h1>{{ produk.items.length }}</h1>
+      <h1>{{ ringkasan.jumlahProduk }}</h1>
       <p>Jumlah Produk</p>
     </div>
 
     <div class="summary-card">
       <ion-icon name="receipt-outline" color="primary"></ion-icon>
-      <h1>{{ transaksi.jumlahHariIni }}</h1>
+      <h1>{{ ringkasan.transaksiHariIni }}</h1>
       <p>Transaksi Hari Ini</p>
     </div>
 
     <div class="summary-card wide">
       <ion-icon name="trophy-outline" color="secondary"></ion-icon>
-      <h1>{{ transaksi.produkTerlaris }}</h1>
+      <h1>{{ ringkasan.produkTerlaris }}</h1>
       <p>Produk Terlaris</p>
     </div>
   </div>

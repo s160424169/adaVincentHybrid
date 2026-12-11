@@ -2,7 +2,7 @@
   <ion-toolbar color="primary">
     <ion-buttons slot="start">
       <ion-menu-button color="light"></ion-menu-button>
-      <ion-back-button defaultHref="/produk" color="light"></ion-back-button>
+      <ion-back-button defaultHref="/transaksi" color="light"></ion-back-button>
     </ion-buttons>
     <ion-title color="secondary">Detail Transaksi</ion-title>
   </ion-toolbar>
@@ -15,27 +15,33 @@
     </ion-toolbar>
   </ion-header>
 
-  <div *ngIf="!trx" class="empty-state">
+  <div *ngIf="isLoading" class="ion-text-center ion-padding">
+    <ion-spinner name="crescent" color="primary"></ion-spinner>
+    <p>Memuat detail...</p>
+  </div>
+
+  <div *ngIf="!trx && !isLoading" class="empty-state">
     <ion-icon name="alert-circle-outline"></ion-icon>
-    <p>Transaksi tidak ditemukan</p>
+    <p>{{ pesanError || 'Transaksi tidak ditemukan' }}</p>
   </div>
 
   <ng-container *ngIf="trx">
     <div class="trx-header">
       <h1>Transaksi {{ trx.id }}</h1>
       <p>{{ trx.tanggal | date:'dd MMM yyyy, HH:mm' }}</p>
+      <p>Pelanggan: {{ trx.pelanggan.nama }}<span *ngIf="trx.pelanggan.telepon"> · {{ trx.pelanggan.telepon }}</span></p>
     </div>
 
     <ion-list class="trx-list">
       <ion-item *ngFor="let item of trx.items" lines="none" class="trx-item">
         <ion-thumbnail slot="start">
-          <img [src]="item.gambar || 'assets/no_image.png'" />
+          <img [src]="item.gambar || 'assets/icon/noimages.jpg'" />
         </ion-thumbnail>
         <ion-label>
           <h2>{{ item.nama }}</h2>
-          <p>{{ item.qty }} x Rp {{ item.hargaJual }}</p>
+          <p>{{ item.qty }} x Rp {{ item.hargaSatuan }}</p>
         </ion-label>
-        <p slot="end" class="item-subtotal">Rp {{ item.qty * item.hargaJual }}</p>
+        <p slot="end" class="item-subtotal">Rp {{ item.subtotal }}</p>
       </ion-item>
     </ion-list>
   </ng-container>

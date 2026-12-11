@@ -1,6 +1,6 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { ViewWillEnter } from '@ionic/angular';
-import { Produk } from '../services/produk';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Transaksi } from '../services/transaksi';
 
 @Component({
@@ -10,14 +10,35 @@ import { Transaksi } from '../services/transaksi';
   standalone: false,
 })
 export class DashboardPage implements OnInit, ViewWillEnter {
+  ringkasan: any = { jumlahProduk: 0, transaksiHariIni: 0, produkTerlaris: '-', produkBelumTerjual: [] };
+  isLoading: boolean = false;
+  pesanError: string = '';
 
-  constructor(public produk: Produk, public transaksi: Transaksi,
+  constructor(private transaksi: Transaksi, private cdr: ChangeDetectorRef) { }
 
-  ) { }
   ionViewWillEnter() {
-    
+    this.muatDashboard();
   }
+
   ngOnInit() {
   }
 
+  muatDashboard() {
+    this.isLoading = true;
+    this.pesanError = '';
+    this.transaksi.dashboard().subscribe({
+      next: (data) => {
+        this.ringkasan = data;
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.isLoading = false;
+        this.pesanError = error.status === 404
+          ? 'Endpoint dashboard.php tidak ditemukan di server (404).'
+          : 'Gagal memuat ringkasan. Periksa koneksi internet lalu coba lagi.';
+        this.cdr.markForCheck();
+      }
+    });
+  }
 }

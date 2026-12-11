@@ -1,8 +1,7 @@
-import { Component, OnInit} from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Keranjang } from '../services/keranjang';
 import { Transaksi } from '../services/transaksi';
-import { Produk } from '../services/produk';
 
 interface ItemKeranjang {
   produkId: number;
@@ -11,6 +10,7 @@ interface ItemKeranjang {
   hargaJual: number;
   stok: number;
   qty: number;
+  dipilih: boolean;
 }
 
 @Component({
@@ -21,16 +21,14 @@ interface ItemKeranjang {
 })
 export class KeranjangPage implements OnInit {
   bumpId: any = null;
+  namaPelanggan: string = '';
+  telepon: string = '';
+  isSaving: boolean = false;
+  pesanError: string = '';
 
-  constructor(public keranjang: Keranjang, private transaksi: Transaksi, private produk: Produk,
-    private router: Router,) { }
+  constructor(public keranjang: Keranjang, private transaksi: Transaksi, private router: Router, private cdr: ChangeDetectorRef) { }
     
   ngOnInit() {
-    // if (this.keranjang.items.length === 0) {
-    //   this.produk.items.forEach((item) => {
-    //     this.keranjang.tambahkan(item);
-    //   });
-    // }
   }
 
 
@@ -46,7 +44,10 @@ export class KeranjangPage implements OnInit {
 
   mainkanBump(id: number) {
     this.bumpId = id;
-    setTimeout(() => { this.bumpId = null; }, 200);
+    setTimeout(() => {
+      this.bumpId = null;
+      this.cdr.markForCheck();
+    }, 200);
   }
 
   hapus(item: ItemKeranjang, slidingItem: any) {
@@ -56,9 +57,33 @@ export class KeranjangPage implements OnInit {
 
   konfirmasi() {
     const dipilih = this.keranjang.items.filter(i => i.dipilih);
-    this.transaksi.konfirmasi(dipilih, this.keranjang.totalHarga);
-    this.keranjang.items = this.keranjang.items.filter(i => !i.dipilih);
-    this.router.navigateByUrl('/transaksi');
+    if (dipilih.length === 0) {
+      return;
+    }
+
+    this.isSaving = true;
+    this.pesanError = '';
+
+    this.transaksi.konfirmasi(dipilih, this.namaPelanggan, this.telepon).subscribe({
+      next: (res) => {
+        this.isSaving = false;
+        if (res.result === 'success') {
+          this.keranjang.hapusDipilih();
+          this.namaPelanggan = '';
+          this.telepon = '';
+          this.cdr.markForCheck();
+          this.router.navigateByUrl('/transaksi');
+        } else {
+          this.pesanError = res.message || 'Transaksi gagal diproses.';
+          this.cdr.markForCheck();
+        }
+      },
+      error: () => {
+        this.isSaving = false;
+        this.pesanError = 'Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.';
+        this.cdr.markForCheck();
+      }
+    });
   }
 
 }
