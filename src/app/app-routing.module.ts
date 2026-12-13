@@ -56,6 +56,10 @@ const routes: Routes = [
     path: 'tentang',
     loadChildren: () => import('./tentang/tentang.module').then(m => m.TentangPageModule)
   },
+  {
+    path: 'location',
+    loadChildren: () => import('./location/location.module').then(m => m.LocationPageModule)
+  },
 ];
 
 @NgModule({

@@ -36,6 +36,12 @@
  @import "@ionic/angular/css/palettes/dark.class.css"; 
 /* @import "@ionic/angular/css/palettes/dark.system.css"; */
 
+@import "leaflet/dist/leaflet.css";
+
+.leaflet-popup-content-wrapper {
+  color: #222222;
+}
+
 ion-content {
   --padding-bottom: 56px;
 }

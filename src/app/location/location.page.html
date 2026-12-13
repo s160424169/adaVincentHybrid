@@ -1,0 +1,73 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-menu-button color="light"></ion-menu-button>
+    </ion-buttons>
+    <ion-title color="secondary">Lokasi Cabang</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-header collapse="condense">
+    <ion-toolbar color="primary">
+      <ion-title size="large">Lokasi Cabang</ion-title>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-card class="lokasi-card">
+    <ion-card-header>
+      <ion-card-title>Koordinat Anda</ion-card-title>
+      <ion-card-subtitle>{{ statusLokasi }}</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <ion-list lines="full">
+        <ion-item>
+          <ion-label>Latitude : {{ lat }}</ion-label>
+        </ion-item>
+        <ion-item>
+          <ion-label>Longitude : {{ lon }}</ion-label>
+        </ion-item>
+      </ion-list>
+      <ion-button
+        *ngIf="lat !== 0 || lon !== 0"
+        expand="block"
+        size="small"
+        fill="outline"
+        class="ion-margin-top"
+        (click)="fokusLokasiSaya()">
+        <ion-icon slot="start" name="locate-outline"></ion-icon>
+        Fokus Lokasi Saya
+      </ion-button>
+    </ion-card-content>
+  </ion-card>
+
+  <ion-card class="peta-card">
+    <ion-card-header>
+      <ion-card-title>Peta Cabang Toko Makmur Jaya</ion-card-title>
+      <ion-card-subtitle>Ketuk marker pada peta atau pilih cabang di bawah untuk melihat informasi cabang.</ion-card-subtitle>
+    </ion-card-header>
+    <ion-card-content>
+      <div id="map"></div>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="daftar-cabang">
+    <h3 class="section-title">Daftar Lokasi Cabang</h3>
+    <ion-card
+      button
+      *ngFor="let cabang of daftarCabang; let i = index"
+      class="cabang-card"
+      (click)="fokusCabang(i)">
+      <ion-card-header>
+        <ion-card-title class="cabang-nama">
+          <ion-icon name="storefront-outline" color="primary"></ion-icon>
+          {{ cabang.nama }}
+        </ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p><ion-icon name="location-outline"></ion-icon> {{ cabang.alamat }}</p>
+        <p><ion-icon name="time-outline"></ion-icon> {{ cabang.jamOperasional }}</p>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>
