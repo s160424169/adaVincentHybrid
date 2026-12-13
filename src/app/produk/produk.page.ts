@@ -1,7 +1,8 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import { ViewWillEnter } from '@ionic/angular';
+import { ViewWillEnter, ViewWillLeave } from '@ionic/angular';
 import { Produk } from '../services/produk';
 import { Keranjang } from '../services/keranjang';
+import { Dexieservice } from '../services/dexieservice';
 
 @Component({
   selector: 'app-produk',
@@ -9,7 +10,7 @@ import { Keranjang } from '../services/keranjang';
   styleUrls: ['./produk.page.scss'],
   standalone: false,
 })
-export class ProdukPage implements OnInit, ViewWillEnter {
+export class ProdukPage implements OnInit, ViewWillEnter, ViewWillLeave {
   items: any[] = [];
   kataKunciCari: string = '';
   kolom: number = 1;
@@ -17,14 +18,38 @@ export class ProdukPage implements OnInit, ViewWillEnter {
   tampilNotif: boolean = false;
   isLoading: boolean = false;
   pesanError: string = '';
+  isOffline: boolean = false;
+  dariCache: boolean = false;
 
-  constructor(private produkservice: Produk, public keranjangService: Keranjang, private cdr: ChangeDetectorRef) { }
+  constructor(private produkservice: Produk, public keranjangService: Keranjang,
+    private cdr: ChangeDetectorRef, private dex: Dexieservice) { }
 
   ngOnInit() {
   }
 
   ionViewWillEnter() {
+    this.isOffline = !navigator.onLine;
+    window.addEventListener('online', this.kembaliOnline);
+    window.addEventListener('offline', this.kembaliOffline);
     this.muatProduk();
+  }
+
+  ionViewWillLeave() {
+    window.removeEventListener('online', this.kembaliOnline);
+    window.removeEventListener('offline', this.kembaliOffline);
+  }
+
+  kembaliOffline = () => {
+    this.isOffline = true;
+    this.cdr.markForCheck();
+  }
+
+  kembaliOnline = () => {
+    this.isOffline = false;
+    this.cdr.markForCheck();
+    setTimeout(() => {
+      this.muatProduk();
+    }, 1000);
   }
 
   muatProduk() {
@@ -33,13 +58,22 @@ export class ProdukPage implements OnInit, ViewWillEnter {
     this.produkservice.produkList().subscribe({
       next: (data) => {
         this.items = data;
+        this.dariCache = false;
+        this.dex.simpanProduk(data);
         this.isLoading = false;
         this.cdr.markForCheck();
       },
       error: () => {
-        this.isLoading = false;
-        this.pesanError = 'Gagal memuat produk. Periksa koneksi internet lalu coba lagi.';
-        this.cdr.markForCheck();
+        this.dex.getAllProduk().then((cache) => {
+          if (cache.length > 0) {
+            this.items = cache;
+            this.dariCache = true;
+          } else {
+            this.pesanError = 'Gagal memuat produk. Periksa koneksi internet lalu coba lagi.';
+          }
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        });
       }
     });
   }
@@ -48,7 +82,6 @@ export class ProdukPage implements OnInit, ViewWillEnter {
     this.kolom = jumlah;
   }
 
-  // Getter memfilter array secara otomatis (real-time filtering)
   get filteredItems() {
     if (!this.kataKunciCari) {
       return this.items;

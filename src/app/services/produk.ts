@@ -16,12 +16,14 @@ export class Produk {
 
   produkList(): Observable<any> {
     return this.http.get<any[]>(API_URL + 'produk.php').pipe(
+      timeout(8000),
       map(items => items.map(item => this.normalisasiProduk(item)))
     );
   }
 
   produkDetail(id: number): Observable<any> {
     return this.http.get<any>(API_URL + 'produkdetail.php?id=' + id).pipe(
+      timeout(8000),
       map(item => this.normalisasiProduk(item))
     );
   }
@@ -53,7 +55,7 @@ export class Produk {
     );
   }
 
-   uploadImage(p_nama: string, p_base64: string) {
+  uploadImage(p_nama: string, p_base64: string) {
     const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
     const body = new URLSearchParams();
     body.set('nama', p_nama.toString());

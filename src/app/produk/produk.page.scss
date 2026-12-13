@@ -125,3 +125,17 @@
     height: 48px;
     box-shadow: 0 4px 12px rgba(255, 193, 7, 0.35);
 }
+
+.offline-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 12px;
+  margin-bottom: 12px;
+  border-radius: 8px;
+  background: #ffc409;
+  color: #000;
+  font-weight: 600;
+  font-size: 13px;
+}

@@ -32,6 +32,10 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" class="ion-padding">
+  <div *ngIf="isOffline" class="offline-banner">
+    <ion-icon name="cloud-offline-outline"></ion-icon>
+    Anda sedang offline. Menampilkan data tersimpan.
+  </div>
   <div *ngIf="tampilNotif"
     [ngStyle]="{ opacity: tampilNotif ? 1 : 0, transform: tampilNotif ? 'translateY(0)' : 'translateY(-20px)', transition: 'all 0.3s ease' }"
     class="notif-banner">
@@ -42,6 +46,12 @@
   <div *ngIf="isLoading" class="ion-text-center ion-padding">
     <ion-spinner name="crescent" color="primary"></ion-spinner>
     <p>Memuat produk...</p>
+  </div>
+  
+  <div *ngIf="dariCache" class="ion-text-center">
+    <ion-chip color="warning">
+      <ion-label>Data tersimpan, belum diperbarui</ion-label>
+    </ion-chip>
   </div>
 
   <div *ngIf="pesanError" class="ion-text-center ion-padding">
@@ -79,8 +89,8 @@
       </ion-card-content>
 
       <div *ngIf="jumlahDiKeranjang(barang) === 0" class="add-cart-wrapper">
-        <ion-button expand="block" color="primary" [disabled]="sisaStok(barang) <= 0" (click)="tambahKeKeranjang(barang)"
-          class="add-cart-btn">
+        <ion-button expand="block" color="primary" [disabled]="sisaStok(barang) <= 0"
+          (click)="tambahKeKeranjang(barang)" class="add-cart-btn">
           <ion-icon slot="start" name="cart-outline"></ion-icon>
           Tambah ke Keranjang
         </ion-button>
