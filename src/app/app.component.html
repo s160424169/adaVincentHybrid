@@ -1,4 +1,16 @@
-<ion-app>
+<div class="pwa-splash" *ngIf="showSplash && !isOffline" role="status" aria-label="Memuat SiMobile">
+  <img src="icons/icon-192x192.png" alt="" />
+  <h1>SiMobile</h1>
+  <p>Toko Makmur Jaya</p>
+</div>
+
+<section class="offline-fallback" *ngIf="isOffline" role="status" aria-live="polite">
+  <img src="icons/icon-192x192.png" alt="" />
+  <h1>Anda sedang offline</h1>
+  <p>SiMobile tidak dapat terhubung ke internet. Periksa koneksi Anda, lalu buka kembali aplikasi.</p>
+</section>
+
+<ion-app *ngIf="!isOffline">
   <ion-menu contentId="main-content" type="overlay">
     <ion-content class="menu-content">
       <div class="menu-header">
