@@ -4,13 +4,16 @@
   <p>Toko Makmur Jaya</p>
 </div>
 
-<section class="offline-fallback" *ngIf="isOffline" role="status" aria-live="polite">
+<section class="offline-fallback" *ngIf="isOffline && !abaikanOffline" role="status" aria-live="polite">
   <img src="icons/icon-192x192.png" alt="" />
   <h1>Anda sedang offline</h1>
-  <p>SiMobile tidak dapat terhubung ke internet. Periksa koneksi Anda, lalu buka kembali aplikasi.</p>
+  <p>SiMobile tidak dapat terhubung ke internet. Periksa koneksi Anda, atau buka data produk tersimpan secara offline.</p>
+  <ion-button class="offline-btn" color="primary" (click)="bukaModeOffline()">
+    Lihat Produk (Mode Offline)
+  </ion-button>
 </section>
 
-<ion-app *ngIf="!isOffline">
+<ion-app *ngIf="!isOffline || abaikanOffline">
   <ion-menu contentId="main-content" type="overlay">
     <ion-content class="menu-content">
       <div class="menu-header">

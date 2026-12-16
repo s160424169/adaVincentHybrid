@@ -35,20 +35,20 @@ export class AppComponent implements OnInit, OnDestroy {
   @HostListener('window:online')
   handleOnline(): void {
     this.isOffline = false;
-    this.cdr.markForCheck()
+    this.abaikanOffline = false;
+    this.cdr.markForCheck();
   }
-
   @HostListener('window:offline')
   handleOffline(): void {
     this.isOffline = true;
     this.abaikanOffline = false;
-    this.cdr.markForCheck()
+    this.cdr.markForCheck();
   }
 
   bukaModeOffline(): void {
     this.abaikanOffline = true;
+    this.cdr.detectChanges();
     this.router.navigate(['/produk']);
-    this.cdr.markForCheck();
   }
 
   logout() {
