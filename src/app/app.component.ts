@@ -1,4 +1,4 @@
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { Tema } from './services/tema';
 import { Router } from '@angular/router';
 import { defineCustomElements } from '@ionic/pwa-elements/loader';
@@ -11,16 +11,18 @@ import { defineCustomElements } from '@ionic/pwa-elements/loader';
 })
 export class AppComponent implements OnInit, OnDestroy {
   isOffline = !navigator.onLine;
+  abaikanOffline = false;
   showSplash = true;
   private splashTimer?: number;
 
-  constructor(public tema: Tema,private router: Router) {
+  constructor(public tema: Tema,private router: Router, private cdr: ChangeDetectorRef) {
     defineCustomElements(window);
   }
 
   ngOnInit(): void {
     this.splashTimer = window.setTimeout(() => {
       this.showSplash = false;
+      this.cdr.markForCheck()
     }, 1000);
   }
 
@@ -33,11 +35,20 @@ export class AppComponent implements OnInit, OnDestroy {
   @HostListener('window:online')
   handleOnline(): void {
     this.isOffline = false;
+    this.cdr.markForCheck()
   }
 
   @HostListener('window:offline')
   handleOffline(): void {
     this.isOffline = true;
+    this.abaikanOffline = false;
+    this.cdr.markForCheck()
+  }
+
+  bukaModeOffline(): void {
+    this.abaikanOffline = true;
+    this.router.navigate(['/produk']);
+    this.cdr.markForCheck();
   }
 
   logout() {
