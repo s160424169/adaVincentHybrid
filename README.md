@@ -44,3 +44,18 @@ Aplikasi akan terbuka otomatis di browser pada `http://localhost:8100`.
 
 ## Catatan
 Seluruh data (produk, keranjang, transaksi) disimpan di memori aplikasi (service Angular) selama aplikasi berjalan
+
+# Pembaruan Pengembangan (PROJECT UAS)
+
+Pengembangan lanjutan aplikasi kasir **SIMOBILE - Toko Makmur Jaya** 
+- [x] Mendukung pengelolaan data produk dan transaksi antar-cabang melalui Custom REST API dengan sinkronisasi ke server.
+- [x] Kemampuan akses offline 
+- [x] Dukungan operasional offline menggunakan IndexedDB dan Local Storage untuk penyimpanan data lokal.
+- [x] Integrasi perangkat keras (kamera)
+- [x] Dukungan Progressive Web App (PWA).
+- [x] Integrasi Leaflet untuk menampilkan persebaran lokasi cabang pada peta interaktif.
+
+
+## Konfigurasi & Cara Menjalankan Custom REST API
+
+Aplikasi ini terhubung ke layanan **Custom REST API** untuk mengelola data produk, transaksi (nested JSON), serta sinkronisasi antar-cabang.
