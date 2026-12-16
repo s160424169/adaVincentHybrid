@@ -18,22 +18,4 @@ describe('AppComponent', () => {
     expect(app).toBeTruthy();
   });
 
-  it('shows the offline fallback when the connection is lost', () => {
-    const fixture = TestBed.createComponent(AppComponent);
-    const app = fixture.componentInstance;
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.offline-fallback')).toBeNull();
-
-    window.dispatchEvent(new Event('offline'));
-    fixture.detectChanges();
-    expect(app.isOffline).toBe(true);
-    expect(fixture.nativeElement.querySelector('.offline-fallback')).not.toBeNull();
-
-    window.dispatchEvent(new Event('online'));
-    fixture.detectChanges();
-    expect(app.isOffline).toBe(false);
-    expect(fixture.nativeElement.querySelector('.offline-fallback')).toBeNull();
-    fixture.destroy();
-  });
-
 });

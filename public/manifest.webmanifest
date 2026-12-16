@@ -1,11 +1,7 @@
 {
   "name": "SiMobile",
   "short_name": "SiMobile",
-  "description": "Aplikasi kasir Toko Makmur Jaya",
-  "id": "./",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1e7e34",
   "scope": "./",
   "start_url": "./",
   "icons": [
