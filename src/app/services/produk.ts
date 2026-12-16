@@ -55,13 +55,13 @@ export class Produk {
     );
   }
 
-  uploadImage(p_nama: string, p_base64: string) {
-    const headers = new HttpHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' });
+  uploadImage(p_nama: string, p_base64: string): Observable<any> {
     const body = new URLSearchParams();
-    body.set('nama', p_nama.toString());
-    body.set('base64', p_base64.toString());
-    const urlEncodedData = body.toString();
-    return this.http.post("https://ubaya.fun/hybrid/160424154/upload_img.php", urlEncodedData, { headers });
+    body.set('nama', p_nama);
+    body.set('base64', p_base64);
+    return this.http.post(API_URL + 'upload_img.php', body.toString(), { headers: this.header() }).pipe(
+      timeout(20000)
+    );
   }
 
   hapusProduk(p_id: number): Observable<any> {

@@ -27,9 +27,7 @@ export class Dexieservice extends Dexie {
 
   async simpanProduk(items: any[]): Promise<void> {
     await this.produk.clear();
-    for (const p of items) {
-      await this.produk.put(p);
-    }
+    await this.produk.bulkPut(items);
   }
 
   async getAllProduk(): Promise<MyProduk[]> {

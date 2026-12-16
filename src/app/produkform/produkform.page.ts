@@ -3,6 +3,7 @@ import { Produk } from '../services/produk';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Camera, CameraResultType, CameraSource } from '@capacitor/camera';
+import { API_URL } from '../services/api';
 
 @Component({
   selector: 'app-produkform',
@@ -154,22 +155,26 @@ export class ProdukformPage implements OnInit {
       this.isSaving = true;
       this.pesanError = '';
 
-      this.new_name = this.produk.nama.toString().trim()
-      this.new_url = "https://ubaya.fun/hybrid/160424154/images_produk/" + this.new_name + ".png"
+      this.new_name = this.produk.nama.toString().trim().replace(/[^a-zA-Z0-9_-]/g, '_') + '_' + Date.now();
+      this.new_url = API_URL + 'images_produk/' + this.new_name + '.png';
 
-      this.produkservice.uploadImage(this.new_name, this.base64).subscribe(
-        (response: any) => {
+      this.produkservice.uploadImage(this.new_name, this.base64).subscribe({
+        next: (response: any) => {
           if (response.result === 'success') {
             this.produk.gambar = this.new_url;
-            alert("photo uploaded");
             this.kirimProduk();
           } else {
             this.isSaving = false;
             this.pesanError = response.message || 'Gagal mengunggah gambar.';
             this.cdr.markForCheck();
           }
+        },
+        error: () => {
+          this.isSaving = false;
+          this.pesanError = 'Tidak dapat mengunggah foto. Periksa koneksi internet lalu coba lagi.';
+          this.cdr.markForCheck();
         }
-      )
+      });
       return
     }
     this.kirimProduk();
@@ -232,6 +237,7 @@ export class ProdukformPage implements OnInit {
   }
 
   async captureImage() {
+    this.pesanError = '';
     try {
       const image = await Camera.getPhoto({
         quality: 50,
@@ -246,12 +252,13 @@ export class ProdukformPage implements OnInit {
       }
     } catch (error: any) {
       const pesan = (error?.message || '').toLowerCase();
-      if (pesan.includes('denied') || pesan.includes('permission')) {
-        this.pesanError = 'Izin akses kamera ditolak. Aktifkan izin kamera di pengaturan perangkat atau gunakan URL gambar.';
-      } else {
-        this.pesanError = 'Pengambilan gambar dibatalkan atau gagal.';
+      if (pesan.includes('cancel')) {
+        return;
       }
       this.isCamera = false;
+      this.pesanError = (pesan.includes('denied') || pesan.includes('permission'))
+        ? 'Izin akses kamera ditolak. Aktifkan izin kamera di pengaturan perangkat atau gunakan URL gambar.'
+        : 'Kamera tidak dapat digunakan di perangkat ini. Gunakan URL gambar.';
       this.cdr.markForCheck();
     }
 

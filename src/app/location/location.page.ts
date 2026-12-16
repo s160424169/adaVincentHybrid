@@ -46,11 +46,10 @@ export class LocationPage implements OnInit, ViewDidEnter, ViewWillLeave, OnDest
     const pusat = this.daftarCabang[0] || { lat: -7.3204, lon: 112.7676 };
     this.map = L.map('map').setView([pusat.lat, pusat.lon], 13);
 
-    const googleStreets = L.tileLayer(
-      'https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}',
-      { maxZoom: 20, subdomains: ['mt0', 'mt1', 'mt2', 'mt3'] }
-    );
-    googleStreets.addTo(this.map);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 19,
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(this.map);
 
     const cabangIcon = L.icon({
       iconUrl: 'assets/icon/marker-cabang.svg',
